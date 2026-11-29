@@ -1,4 +1,3 @@
-#' @import epitools
 #' @importFrom rrtable df2flextable
 #' @importFrom table1 label
 #' @author JAFG
@@ -89,7 +88,7 @@ dichotomous_2k_2sid <- function(data,
     if (all(dim(tabla) > 1)) {
       # Prueba de Chi cuadrado
       chi_test <- tryCatch(
-        chisq.test(tabla, simulate.p.value = FALSE),
+        suppressWarnings(chisq.test(tabla, simulate.p.value = FALSE)),
         error = function(e) NULL
       )
 
@@ -101,14 +100,13 @@ dichotomous_2k_2sid <- function(data,
 
       # Odds Ratio e intervalo de confianza
       or <- tryCatch(
-        epitools::oddsratio(tabla, method = "wald"),
-        error = function(e) list(measure = matrix(NA, nrow = 1, ncol = 3))
+        DescTools::OddsRatio(tabla, method = "wald", conf.level = 0.95),
+        error = function(e) rep(NA_real_, 3)
       )
 
-      # Extraer OR y sus IC si es posible
-      odds_ratio <- if (!is.null(or$measure)) or$measure[2, "estimate"] else NA
-      ci_lower <- if (!is.null(or$measure)) or$measure[2, "lower"] else NA
-      ci_upper <- if (!is.null(or$measure)) or$measure[2, "upper"] else NA
+      odds_ratio <- unname(or[1])
+      ci_lower <- unname(or[2])
+      ci_upper <- unname(or[3])
 
       # Guardar resultados
       resultados[[var]] <- list(
