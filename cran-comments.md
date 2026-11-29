@@ -1,8 +1,11 @@
-## Resubmission
+## Submission purpose
 
-This is a resubmission. In this version I have:
+This update removes the strong dependency on `epitools`
+in response to the CRAN Team's notification regarding
+its scheduled archival on 2026-11-30.
 
-* Modified few lines of code (auto_pie_categ.R) as suggested by another package contributor. The contribution extract names separately and removes its dimensions.  
+The odds ratio calculation has been replaced using
+an existing package dependency (`DescTools`).
 
 ## R CMD check results
 
