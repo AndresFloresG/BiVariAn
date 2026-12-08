@@ -11,6 +11,15 @@
 #' @param data Data frame from which variables will be extractred
 #' @param referencevar Reference variable. Must have exactly 2 levels
 #' @param flextableformat Logical operator to indicate the output desired. Default is TRUE. When FALSE, function will return a dataframe format.
+#' @param correct_zero Logical. If TRUE and any cell is zero, add 0.5 to all
+#'   four cells before computing the Wald odds ratio and its interval.
+#'   If FALSE (the default), use the observed counts and report an \code{NA}
+#'   interval when a cell is zero. The odds ratio and interval are \code{NA}
+#'   when a row or column total is zero.
+#'
+#' @details
+#' When \code{Min_Expected} is below 5, the Chi-squared approximation may be
+#' unreliable. Both p-values are reported for interpretation.
 #'
 #' @return Returns a dataframe or flextable containing statistical values for Chi squared tests or Fisher's test.
 #'
@@ -49,7 +58,8 @@
 
 dichotomous_2k_2sid <- function(data,
                                 referencevar,
-                                flextableformat = TRUE) {
+                                flextableformat = TRUE,
+                                correct_zero = FALSE) {
 
   if(!is.data.frame(data)){
     stop("data must be a data.frame object")
@@ -99,10 +109,20 @@ dichotomous_2k_2sid <- function(data,
       )
 
       # Odds Ratio e intervalo de confianza
-      or <- tryCatch(
-        DescTools::OddsRatio(tabla, method = "wald", conf.level = 0.95),
-        error = function(e) rep(NA_real_, 3)
-      )
+      or <- rep(NA_real_, 3)
+      if (all(dim(tabla) == 2L) &&
+          all(rowSums(tabla) > 0) && all(colSums(tabla) > 0)) {
+        if (!correct_zero && any(tabla == 0)) {
+          numerator <- as.double(tabla[1, 1]) * tabla[2, 2]
+          denominator <- as.double(tabla[1, 2]) * tabla[2, 1]
+          or[1] <- numerator / denominator
+        } else {
+          or <- tryCatch(
+            DescTools::OddsRatio(tabla, method = "wald", conf.level = 0.95),
+            error = function(e) rep(NA_real_, 3)
+          )
+        }
+      }
 
       odds_ratio <- unname(or[1])
       ci_lower <- unname(or[2])

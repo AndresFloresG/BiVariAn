@@ -4,7 +4,12 @@
 \alias{dichotomous_2k_2sid}
 \title{Bivariate Chi squared and Fisher Test analysis for 2 categories.}
 \usage{
-dichotomous_2k_2sid(data, referencevar, flextableformat = TRUE)
+dichotomous_2k_2sid(
+  data,
+  referencevar,
+  flextableformat = TRUE,
+  correct_zero = FALSE
+)
 }
 \arguments{
 \item{data}{Data frame from which variables will be extractred}
@@ -12,12 +17,22 @@ dichotomous_2k_2sid(data, referencevar, flextableformat = TRUE)
 \item{referencevar}{Reference variable. Must have exactly 2 levels}
 
 \item{flextableformat}{Logical operator to indicate the output desired. Default is TRUE. When FALSE, function will return a dataframe format.}
+
+\item{correct_zero}{Logical. If TRUE and any cell is zero, add 0.5 to all
+four cells before computing the Wald odds ratio and its interval.
+If FALSE (the default), use the observed counts and report an \code{NA}
+interval when a cell is zero. The odds ratio and interval are \code{NA}
+when a row or column total is zero.}
 }
 \value{
 Returns a dataframe or flextable containing statistical values for Chi squared tests or Fisher's test.
 }
 \description{
 Generates a HTML table of bivariate Chi squared and Fisher Test analysis for 2 categories. Display a table arranged dataframe with Chi squared statistic, minimum expected frecuencies, Chi squared p value, Fisher Test p value, and Odds ratio with 95 confidence levels. Note that you must recode factors and level the database factors in order to compute exact p values. Variable names can be assigned using \code{\link[table1:label]{table1::label()}} function.
+}
+\details{
+When \code{Min_Expected} is below 5, the Chi-squared approximation may be
+unreliable. Both p-values are reported for interpretation.
 }
 \examples{
   # Not run
